@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+  <meta name="theme-color" content="#5c0d11">
+  <title>PDF ডাউনলোডার — শুভ পরিণয় (প্রাপ্তি ও ____)</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+
+  <style>
+    :root {
+      --ivory: #fbf6ec;
+      --cream: #f4ead6;
+      --sindoor: #8b181d;
+      --sindoor-deep: #5c0d11;
+      --haldi: #e09f24;
+      --mustard: #d48c1c;
+      --gold: #c6973f;
+      --gold-light: #edd39b;
+      --ink: #2b1815;
+      --ink-soft: #5c3f38;
+      --font-bn-serif: 'Noto Serif Bengali', 'Tiro Bangla', serif;
+      --font-bn-sans: 'Hind Siliguri', sans-serif;
+      --font-en-serif: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-bn-sans);
+      background: radial-gradient(circle at 50% 15%, #9b1d23 0%, var(--sindoor) 52%, #36070a 100%);
+      color: #fff8ec;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.2rem;
+    }
+
+    .downloader-shell {
+      width: 100%;
+      max-width: 820px;
+      background: rgba(251, 246, 236, 0.97);
+      color: var(--ink);
+      border: 2.5px solid var(--gold-light);
+      border-radius: 24px;
+      padding: clamp(1.6rem, 4vw, 2.8rem);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.32rem 1.05rem;
+      border-radius: 999px;
+      background: rgba(139, 24, 29, 0.1);
+      color: var(--sindoor);
+      font-family: var(--font-bn-serif);
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 0.7rem;
+    }
+
+    h1 {
+      font-family: var(--font-bn-serif);
+      font-size: clamp(1.8rem, 4.2vw, 2.7rem);
+      color: var(--sindoor-deep);
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      margin: 0.65rem auto 2rem;
+      max-width: 580px;
+      font-family: var(--font-bn-serif);
+      color: var(--ink-soft);
+      font-size: 1.02rem;
+      line-height: 1.7;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.35rem;
+    }
+
+    @media (max-width: 680px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+
+    .option-card {
+      background: #fffdf8;
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 1.6rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.7rem;
+      box-shadow: 0 12px 28px rgba(92, 13, 17, 0.08);
+    }
+
+    .option-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--cream);
+      border: 1.5px solid var(--sindoor);
+      color: var(--sindoor);
+      display: grid;
+      place-items: center;
+      font-size: 1.45rem;
+    }
+
+    .option-card h2 {
+      font-family: var(--font-bn-serif);
+      font-size: 1.38rem;
+      color: var(--sindoor-deep);
+    }
+
+    .option-meta {
+      font-size: 0.9rem;
+      color: var(--ink-soft);
+      font-family: var(--font-bn-serif);
+      line-height: 1.55;
+    }
+
+    .dl-btn {
+      margin-top: 0.4rem;
+      width: 100%;
+      padding: 0.85rem 1.2rem;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--sindoor) 0%, var(--sindoor-deep) 100%);
+      color: #fff8ec;
+      font-family: var(--font-bn-serif);
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      box-shadow: 0 10px 22px rgba(92, 13, 17, 0.25);
+    }
+
+    .dl-btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .dl-btn:disabled { opacity: 0.65; cursor: wait; }
+
+    .status-box {
+      margin-top: 1.6rem;
+      padding: 0.85rem 1.15rem;
+      border-radius: 12px;
+      background: var(--cream);
+      border: 1px solid rgba(139, 24, 29, 0.22);
+      font-family: var(--font-bn-serif);
+      font-size: 0.98rem;
+      color: var(--sindoor-deep);
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .page-footer {
+      margin-top: 1.6rem;
+      font-family: var(--font-bn-serif);
+      font-size: 0.9rem;
+      color: var(--gold-light);
+      text-align: center;
+    }
+
+    /* OFFSCREEN PDF SANDBOX */
+    .pdf-sandbox {
+      position: fixed;
+      left: -99999px;
+      top: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .tentative-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      margin-top: 0.5rem;
+      padding: 0.24rem 0.8rem;
+      border-radius: 999px;
+      font-family: var(--font-bn-serif);
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--sindoor-deep);
+      background: rgba(224, 159, 36, 0.22);
+      border: 1px solid rgba(139, 24, 29, 0.35);
+    }
+
+    .tentative-pill--light {
+      color: var(--gold-light);
+      background: rgba(255, 248, 236, 0.14);
+      border-color: rgba(237, 211, 155, 0.5);
+    }
+
+    .inv-page {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .inv-page.paper { background: radial-gradient(circle at 50% 0%, #fffdf8 0%, var(--ivory) 65%, var(--cream) 100%); color: var(--ink); }
+    .inv-page.cream { background: radial-gradient(circle at 50% 50%, #fbf3e4 0%, #efe0c4 100%); color: var(--ink); }
+    .inv-page.red { background: radial-gradient(circle at 50% 25%, #9b1d23 0%, var(--sindoor) 55%, var(--sindoor-deep) 100%); color: #fff8ec; }
+    .inv-page.entry { background: radial-gradient(circle at 50% 48%, #9d161b 0%, #760c10 56%, #450508 100%); color: #fff8ec; }
+
+    .bg-layer-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.28;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .bg-layer-mandala {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 580px;
+      height: 580px;
+      object-fit: contain;
+      opacity: 0.24;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .hanging-lamp { position: absolute; top: -6px; width: 92px; height: auto; z-index: 4; pointer-events: none; }
+    .hanging-lamp.left { left: 20px; }
+    .hanging-lamp.right { right: 20px; }
+    .top-garland { position: absolute; top: 0; width: 150px; height: auto; z-index: 3; pointer-events: none; }
+    .top-garland.left { left: 0; }
+    .top-garland.right { right: 0; transform: scaleX(-1); }
+    .bottom-pot { position: absolute; bottom: 6px; width: 125px; height: auto; z-index: 1; pointer-events: none; opacity: 0.85; }
+    .bottom-pot.left { left: 10px; }
+    .bottom-pot.right { right: 10px; transform: scaleX(-1); }
+    .kola-gach { position: absolute; bottom: -8px; width: 150px; height: auto; opacity: 0.35; z-index: 1; pointer-events: none; }
+    .kola-gach.left { left: -10px; }
+    .kola-gach.right { right: -10px; transform: scaleX(-1); }
+
+    .heading {
+      position: relative;
+      z-index: 6;
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto 1.5rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .eyebrow {
+      font-family: var(--font-bn-serif);
+      font-size: 1rem;
+      color: var(--sindoor);
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      text-align: center;
+      width: 100%;
+    }
+    .eyebrow.light { color: var(--gold-light); }
+
+    .heading h2 {
+      font-family: var(--font-bn-serif);
+      font-size: 2.45rem;
+      line-height: 1.2;
+      text-align: center;
+      width: 100%;
+    }
+    .heading h2 em { font-style: italic; color: var(--mustard); }
+    .red .heading h2 em { color: var(--gold-light); }
+
+    .divider {
+      margin-top: 0.5rem;
+      color: var(--mustard);
+      letter-spacing: 0.25em;
+      text-align: center;
+      width: 100%;
+      font-family: var(--font-bn-serif);
+    }
+    .red .divider { color: var(--gold-light); }
+
+    /* ENTRY SCREEN (CENTERED SEAL & TEXT) */
+    .entry-topline {
+      position: relative;
+      z-index: 6;
+      font-family: var(--font-bn-serif);
+      font-size: 1.28rem;
+      letter-spacing: 0.08em;
+      color: var(--gold-light);
+      margin-bottom: 1.15rem;
+      text-align: center;
+      width: 100%;
+    }
+
+    .entry-card {
+      position: relative;
+      z-index: 6;
+      width: 100%;
+      max-width: 540px;
+      aspect-ratio: 1.44 / 1;
+      border-radius: 6px;
+      background: transparent;
+      border: none;
+      box-shadow: 0 24px 55px rgba(20, 2, 3, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+
+    .pdf-svg-img { display: block; margin: 0 auto; }
+    .entry-envelope-svg-wrap { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    .entry-mandala-seal {
+      position: relative;
+      z-index: 4;
+      width: 182px;
+      height: 182px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+    }
+
+    .entry-mandala-seal .pdf-svg-img {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+
+    .entry-seal-text {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-bn-serif);
+      font-size: 1.42rem;
+      font-weight: 700;
+      color: #ffffff;
+      text-align: center;
+      line-height: 1.18;
+      padding: 0 8px;
+    }
+
+    .entry-couple-strip {
+      position: relative;
+      z-index: 6;
+      margin-top: 1.35rem;
+      font-family: var(--font-bn-serif);
+      font-size: 1.9rem;
+      font-weight: 600;
+      color: #fff6e5;
+      text-align: center;
+      width: 100%;
+    }
+
+    /* BRIDE & GROOM: window.png UNDER (z:1), kone.png / bor.png ON TOP (z:3) */
+    .portrait-grid { position: relative; z-index: 6; display: grid; grid-template-columns: 1fr 1fr; gap: 2.6rem; align-items: center; width: 100%; max-width: 1020px; }
+    .portrait-grid.reverse .art-col { order: 2; }
+    .window-box {
+      position: relative;
+      width: 310px;
+      aspect-ratio: 3 / 4;
+      border-radius: 18px;
+      overflow: hidden;
+      margin: 0 auto;
+      background: #f5efe4;
+      border: 2.5px solid var(--gold);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.32);
+    }
+    .window-frame-under {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .window-slot {
+      position: absolute;
+      left: 14%;
+      right: 14%;
+      top: 17.5%;
+      bottom: 2.2%;
+      border-radius: 150px 150px 6px 6px;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 3;
+    }
+    .window-slot img.char { width: 100%; height: 100%; object-fit: contain; object-position: bottom center; }
+    .copy-col { position: relative; z-index: 6; text-align: left; }
+    .copy-col .sub-role { font-family: var(--font-bn-serif); font-size: 1.05rem; font-weight: 700; color: var(--sindoor); margin-bottom: 0.3rem; text-align: left; }
+    .red .copy-col .sub-role { color: var(--gold-light); }
+    .copy-col h2 { font-family: var(--font-bn-serif); font-size: 2.6rem; line-height: 1.2; text-align: left; }
+    .copy-col .en { font-family: var(--font-en-serif); font-style: italic; font-size: 1.35rem; opacity: 0.85; margin-top: 0.25rem; text-align: left; }
+    .copy-col .body { font-family: var(--font-bn-serif); font-size: 1.1rem; line-height: 1.8; margin-top: 0.9rem; max-width: 430px; text-align: left; }
+
+    .family-grid { position: relative; z-index: 6; display: grid; grid-template-columns: 1fr auto 1fr; gap: 2rem; width: 100%; max-width: 900px; align-items: start; }
+    .family-col { text-align: center; }
+    .family-col .tag { display: inline-block; font-family: var(--font-bn-serif); font-weight: 700; color: var(--sindoor); border-bottom: 1.5px solid var(--mustard); padding-bottom: 0.2rem; margin-bottom: 0.7rem; }
+    .family-col h3 { font-family: var(--font-bn-serif); font-size: 1.85rem; margin-bottom: 1rem; }
+    .parent { margin-bottom: 0.9rem; }
+    .parent span { display: block; font-size: 0.86rem; color: var(--sindoor); font-weight: 600; }
+    .parent strong { font-family: var(--font-bn-serif); font-size: 1.25rem; }
+    .family-divider { display: flex; flex-direction: column; align-items: center; min-height: 210px; color: var(--mustard); }
+    .family-divider i { flex: 1; width: 1.5px; background: linear-gradient(180deg, transparent, var(--sindoor), var(--mustard), transparent); }
+
+    .cal-card { position: relative; z-index: 6; width: 320px; background: #fffaf0; color: var(--ink); border-radius: 20px; padding: 1.6rem; text-align: center; border: 3px solid var(--gold); box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3); }
+    .cal-top { font-size: 0.78rem; letter-spacing: 0.2em; color: var(--sindoor); font-weight: 700; }
+    .cal-month { font-family: var(--font-en-serif); font-size: 1.35rem; color: var(--mustard); font-weight: 600; margin-top: 0.25rem; }
+    .cal-day { font-family: var(--font-bn-serif); font-size: 4rem; font-weight: 700; color: var(--sindoor); line-height: 1.05; }
+    .cal-bn { font-family: var(--font-bn-serif); background: var(--cream); display: inline-block; padding: 0.28rem 0.95rem; border-radius: 999px; font-weight: 700; margin-top: 0.25rem; }
+    .cal-wk { margin-top: 0.55rem; color: var(--ink-soft); font-family: var(--font-bn-serif); }
+
+    .letter-card { position: relative; z-index: 6; width: 100%; max-width: 650px; background: radial-gradient(circle at 50% 35%, #fffef9 0%, #fbf2df 72%, #f1dfbd 100%); color: var(--ink); border-radius: 16px; padding: 10px; border: 2.5px solid var(--sindoor); text-align: center; }
+    .letter-border { border: 1.5px solid rgba(139, 24, 29, 0.35); border-radius: 10px; padding: 1.55rem 1.35rem; }
+    .letter-mantra { font-family: var(--font-bn-serif); color: var(--sindoor); font-weight: 700; margin-bottom: 0.3rem; }
+    .letter-border h3 { font-family: var(--font-bn-serif); font-size: 1.95rem; color: var(--sindoor-deep); margin-bottom: 0.65rem; }
+    .letter-border p.body { font-family: var(--font-bn-serif); line-height: 1.8; font-size: 1.02rem; }
+    .letter-badge { display: inline-flex; gap: 0.7rem; margin: 1rem auto 0.7rem; padding: 0.42rem 1.45rem; border-radius: 999px; border: 1px solid rgba(139, 24, 29, 0.35); font-family: var(--font-bn-serif); font-size: 1.45rem; font-weight: 700; color: var(--sindoor); }
+    .letter-meta { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; font-family: var(--font-bn-serif); color: var(--ink-soft); }
+
+    .events-grid { position: relative; z-index: 6; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.15rem; width: 100%; max-width: 900px; }
+    .event-card { background: #fffef9; border: 1.5px solid var(--gold); border-radius: 16px; padding: 1.1rem 1.25rem; text-align: left; }
+    .event-pill { display: inline-block; background: var(--sindoor); color: #fff8ec; border-radius: 999px; padding: 0.2rem 0.78rem; font-family: var(--font-bn-serif); font-size: 0.82rem; font-weight: 600; margin-bottom: 0.4rem; }
+    .event-card h3 { font-family: var(--font-bn-serif); font-size: 1.38rem; color: var(--sindoor-deep); }
+    .event-card .en { font-family: var(--font-en-serif); font-style: italic; color: var(--mustard); font-weight: 600; margin-bottom: 0.3rem; display: block; }
+    .event-card p { font-family: var(--font-bn-serif); color: var(--ink-soft); font-size: 0.92rem; line-height: 1.6; }
+
+    .venue-box { position: relative; z-index: 6; width: 100%; max-width: 660px; background: #fffdf8; border: 2px solid var(--gold); border-radius: 20px; padding: 2.2rem; text-align: center; }
+    .venue-box h3 { font-family: var(--font-bn-serif); font-size: 2.1rem; color: var(--sindoor); margin: 0.4rem 0; }
+    .venue-box p { font-family: var(--font-bn-serif); font-size: 1.2rem; }
+    .venue-box small { color: var(--ink-soft); display: block; margin-top: 0.35rem; }
+
+    .closing-box { position: relative; z-index: 6; max-width: 640px; text-align: center; }
+    .closing-box h2 { font-family: var(--font-bn-serif); font-size: 2.85rem; }
+    .closing-box h2 em { color: var(--gold-light); }
+    .closing-box p.msg { font-family: var(--font-bn-serif); font-size: 1.12rem; line-height: 1.78; color: #faeed7; margin-top: 0.9rem; }
+    .closing-names { font-family: var(--font-bn-serif); font-size: 2.1rem; font-weight: 700; color: var(--gold-light); margin: 1.15rem 0 0.6rem; display: flex; justify-content: center; gap: 0.65rem; }
+    .closing-gatchara { width: 180px; border-radius: 12px; border: 1.5px solid rgba(237, 211, 155, 0.45); margin: 0 auto 0.75rem; display: block; }
+    .closing-footer { margin-top: 1.35rem; padding-top: 0.75rem; border-top: 1px solid rgba(237, 211, 155, 0.35); font-family: var(--font-bn-serif); font-size: 0.88rem; color: var(--gold-light); display: flex; flex-direction: column; gap: 0.25rem; }
+
+    /* MOBILE MODE OVERRIDES */
+    .pdf-sandbox.mode-mobile .inv-page { width: 390px; min-height: 871px; padding: 68px 18px 145px; }
+    .pdf-sandbox.mode-mobile .inv-page.entry { padding: 64px 18px; }
+    .pdf-sandbox.mode-mobile .entry-card { max-width: 346px; }
+    .pdf-sandbox.mode-mobile .entry-mandala-seal { width: 146px; height: 146px; }
+    .pdf-sandbox.mode-mobile .entry-seal-text { font-size: 1.18rem; }
+    .pdf-sandbox.mode-mobile .bg-layer-mandala { width: 390px; height: 390px; }
+    .pdf-sandbox.mode-mobile .portrait-grid { grid-template-columns: 1fr; text-align: center; gap: 1.15rem; margin-top: 28px; }
+    .pdf-sandbox.mode-mobile .portrait-grid.reverse .art-col { order: 0; }
+    .pdf-sandbox.mode-mobile .window-box { width: 270px; }
+    .pdf-sandbox.mode-mobile .portrait-page .top-garland,
+    .pdf-sandbox.mode-mobile .closing-page .top-garland { width: 96px; }
+    .pdf-sandbox.mode-mobile .portrait-page .hanging-lamp,
+    .pdf-sandbox.mode-mobile .closing-page .hanging-lamp { width: 58px; }
+    .pdf-sandbox.mode-mobile .copy-col,
+    .pdf-sandbox.mode-mobile .copy-col .sub-role,
+    .pdf-sandbox.mode-mobile .copy-col h2,
+    .pdf-sandbox.mode-mobile .copy-col .en,
+    .pdf-sandbox.mode-mobile .copy-col .body { text-align: center; margin-inline: auto; }
+    .pdf-sandbox.mode-mobile .family-grid { grid-template-columns: 1fr; gap: 1.2rem; }
+    .pdf-sandbox.mode-mobile .family-divider { flex-direction: row; min-height: auto; width: 65%; margin: 0 auto; }
+    .pdf-sandbox.mode-mobile .family-divider i { height: 1.5px; width: auto; }
+    .pdf-sandbox.mode-mobile .events-grid { grid-template-columns: 1fr; gap: 0.78rem; max-width: 346px; }
+    .pdf-sandbox.mode-mobile .event-card { padding: 0.85rem 1rem; border-radius: 13px; }
+    .pdf-sandbox.mode-mobile .event-card h3 { font-size: 1.18rem; }
+    .pdf-sandbox.mode-mobile .event-card p { font-size: 0.82rem; line-height: 1.45; }
+    .pdf-sandbox.mode-mobile .bottom-pot { width: 82px; opacity: 0.55; }
+    .pdf-sandbox.mode-mobile .kola-gach { width: 92px; opacity: 0.25; }
+    .pdf-sandbox.mode-mobile .closing-box { margin-top: 64px; }
+    .pdf-sandbox.mode-mobile .closing-gatchara { width: 152px; }
+
+    /* DESKTOP MODE OVERRIDES */
+    .pdf-sandbox.mode-desktop .inv-page { width: 1366px; min-height: 768px; padding: 48px 72px 96px; }
+    .pdf-sandbox.mode-desktop .entry-card { max-width: 560px; }
+  </style>
+</head>
+<body>
+  <main class="downloader-shell">
+    <span class="badge"><i class="fa-solid fa-sparkles"></i> শুভ পরিণয় · প্রাপ্তি ও ____</span>
+    <h1>নিমন্ত্রণপত্র HD PDF ডাউনলোডার</h1>
+    <p class="subtitle">
+      আগের নিমন্ত্রণপত্রের সব পাতা (গল্পের পাতা বাদে, খোলা চিঠি ও শেষ ফুটারসহ) নিজস্ব অনুপাতে HD PDF হিসেবে ডাউনলোড করুন।
+    </p>
+
+    <div class="options-grid">
+      <div class="option-card">
+        <div class="option-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
+        <h2>মোবাইল ভার্সন PDF</h2>
+        <p class="option-meta">
+          পোর্ট্রেট মোবাইল লেআউট (6.85 × 15.30 cm)<br>
+          এক-কলাম ডিজাইন ও ফিক্সড খাম · 3.5× HD
+        </p>
+        <button class="dl-btn" id="dlMobileBtn" type="button">
+          <i class="fa-solid fa-file-arrow-down"></i> মোবাইল HD PDF ডাউনলোড
+        </button>
+      </div>
+
+      <div class="option-card">
+        <div class="option-icon"><i class="fa-solid fa-desktop"></i></div>
+        <h2>ডেস্কটপ ভার্সন PDF</h2>
+        <p class="option-meta">
+          ল্যান্ডস্কেপ ডেস্কটপ লেআউট (29.7 × 16.69 cm)<br>
+          পাশাপাশি লেআউট ও প্রশস্ত খাম · 2.5× HD
+        </p>
+        <button class="dl-btn" id="dlDesktopBtn" type="button">
+          <i class="fa-solid fa-file-arrow-down"></i> ডেস্কটপ HD PDF ডাউনলোড
+        </button>
+      </div>
+    </div>
+
+    <div class="status-box" id="statusBox">
+      <i class="fa-solid fa-circle-info"></i> ডাউনলোড করার জন্য যেকোনো একটি ভার্সন নির্বাচন করুন।
+    </div>
+    <footer class="page-footer">Design & Developed by, Utsab Sarker</footer>
+  </main>
+
+  <script>
+    (() => {
+      const BASE = 'https://praptir-biye.vercel.app/';
+      const statusBox = document.getElementById('statusBox');
+      const mobileBtn = document.getElementById('dlMobileBtn');
+      const desktopBtn = document.getElementById('dlDesktopBtn');
+      const blobCache = new Map();
+
+      const pill = (light = false) =>
+        `<span class="tentative-pill ${light ? 'tentative-pill--light' : ''}"><i class="fa-solid fa-face-smile-beam"></i> সম্ভাব্য • এর আগেও হতে পারে</span>`;
+
+      const lampPair = `
+        <img class="hanging-lamp left" src="${BASE}invitation/lamp.png" alt="">
+        <img class="hanging-lamp right" src="${BASE}invitation/lamp.png" alt="">
+      `;
+
+      const potPair = `
+        <img class="bottom-pot left" src="${BASE}invitation/decor%20element.png" alt="">
+        <img class="bottom-pot right" src="${BASE}invitation/decor%20element.png" alt="">
+      `;
+
+      const mangalghatSvg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+          <path d="M32 6 C25 14 25 22 32 25 C39 22 39 14 32 6 Z" fill="#c97d2c" stroke="#8b181d" stroke-width="1.5"/>
+          <path d="M26 24 Q14 14 10 22 Q18 26 26 26 Z" fill="#2d5a36"/>
+          <path d="M38 24 Q50 14 54 22 Q46 26 38 26 Z" fill="#2d5a36"/>
+          <path d="M22 26 H42 L39 32 C47 36 48 50 38 56 H26 C16 50 17 36 25 32 Z" fill="#d9822b" stroke="#8b181d" stroke-width="1.8"/>
+          <path d="M32 37 V49 M27 42 H37" stroke="#8b181d" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      `;
+
+      const buildPagesHtml = () => `
+        <!-- 1. ENTRY -->
+        <section id="entry" class="inv-page entry entry-screen" aria-label="বিয়ের নিমন্ত্রণপত্র">
+          <img class="entry-bg-mandala-img bg-layer-mandala" src="${BASE}invitation/bg%20design.png" alt="" aria-hidden="true">
+
+          <div class="entry-topline">✦ সাদর নিমন্ত্রণ ✦</div>
+
+          <div class="entry-card" aria-label="শুভ পরিণয় নিমন্ত্রণপত্র">
+            <div class="entry-envelope-svg-wrap">
+              <svg class="entry-envelope-svg" width="540" height="375" viewBox="0 0 540 375" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="envBody" x1="0" y1="0" x2="540" y2="375" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="100%" stop-color="#f2ece1"/>
+                  </linearGradient>
+                  <linearGradient id="envFlap" x1="270" y1="0" x2="270" y2="235" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="100%" stop-color="#f7f2e8"/>
+                  </linearGradient>
+                  <filter id="flapShadow" x="-10%" y="-10%" width="120%" height="130%">
+                    <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#4a1c17" flood-opacity="0.16"/>
+                  </filter>
+                </defs>
+
+                <rect width="540" height="375" rx="6" fill="url(#envBody)"/>
+                <path d="M0 375 L210 205 M540 375 L330 205" stroke="#e4dccb" stroke-width="1.5"/>
+                <path d="M0 375 L270 185 L540 375" fill="#f9f5ed" stroke="#e2d9c6" stroke-width="1.2"/>
+                <path d="M8 10 L270 232 L532 10" stroke="#e3d5b8" stroke-width="14" stroke-dasharray="4 7" stroke-linecap="round"/>
+                <path d="M12 12 L270 229 L528 12" stroke="#cbb894" stroke-width="2" stroke-dasharray="2 9"/>
+                <path d="M0 0 L540 0 L270 224 Z" fill="url(#envFlap)" filter="url(#flapShadow)"/>
+              </svg>
+            </div>
+
+            <div class="entry-mandala-seal">
+              <svg width="220" height="220" viewBox="0 0 220 220" fill="none" aria-hidden="true">
+                <circle cx="110" cy="110" r="104" fill="rgba(255,255,255,0.88)" stroke="#d9382e" stroke-width="1.2"/>
+                <g stroke="#d9382e" stroke-width="1.1" fill="rgba(255,248,245,0.92)">
+                  <path d="M110 6 Q122 24 110 38 Q98 24 110 6 Z"/>
+                  <path d="M110 6 Q122 24 110 38 Q98 24 110 6 Z" transform="rotate(22.5 110 110)"/>
+                  <path d="M110 6 Q122 24 110 38 Q98 24 110 6 Z" transform="rotate(45 110 110)"/>
+                  <path d="M110 6 Q122 24 110 38 Q98 24 110 6 Z" transform="rotate(67.5 110 110)"/>
+                  <path d="M110 6 Q122 24 110 38 Q98 24 110 6 Z" transform="rotate(90 110 110)"/>
+                  <path d="M110 6 Q122 24 110 38 Q98 24 110 6 Z" transform="rotate(112.5 110 110)"/>
+                  <path d="M110 6 Q122 24 110 38 Q98 24 110 6 Z" transform="rotate(135 110 110)"/>
+                  <path d="M110 6 Q122 24 110 38 Q98 24 110 6 Z" transform="rotate(157.5 110 110)"/>
+                  <path d="M110 6 Q122 24 110 38 Q98 24 110 6 Z" transform="rotate(180 110 110)"/>
+                  <path d="M110 6 Q122 24 110 38 Q98 24 110 6 Z" transform="rotate(202.5 110 110)"/>
+                  <path d="M110 6 Q122 24 110 38 Q98 24 110 6 Z" transform="rotate(225 110 110)"/>
+                  <path d="M110 6 Q122 24 110 38 Q98 24 110 6 Z" transform="rotate(247.5 110 110)"/>
+                  <path d="M110 6 Q122 24 110 38 Q98 24 110 6 Z" transform="rotate(270 110 110)"/>
+                  <path d="M110 6 Q122 24 110 38 Q98 24 110 6 Z" transform="rotate(292.5 110 110)"/>
+                  <path d="M110 6 Q122 24 110 38 Q98 24 110 6 Z" transform="rotate(315 110 110)"/>
+                  <path d="M110 6 Q122 24 110 38 Q98 24 110 6 Z" transform="rotate(337.5 110 110)"/>
+                </g>
+                <circle cx="110" cy="110" r="78" fill="#ffffff" stroke="#d9382e" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <circle cx="110" cy="110" r="68" fill="#d31919" stroke="#ffffff" stroke-width="2"/>
+                <circle cx="110" cy="110" r="63" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+              </svg>
+              <span class="entry-seal-text">শুভ<br>পরিণয়</span>
+            </div>
+          </div>
+
+          <div class="entry-couple-strip">প্রাপ্তি & ____</div>
+        </section>
+
+        <!-- 2. WELCOME -->
+        <section class="inv-page red">
+          <img class="bg-layer-photo" src="${BASE}invitation/background.png" alt="">
+          <img class="bg-layer-mandala" src="${BASE}invitation/mandala%203.png" alt="">
+          ${lampPair}
+          <div style="position:relative;z-index:6;text-align:center;width:100%;">
+            <p class="eyebrow light">॥ শুভ পরিণয় ॥</p>
+            <h1 style="font-family:var(--font-bn-serif);font-size:3.6rem;color:#fff;text-align:center;">প্রাপ্তি <em style="font-family:var(--font-en-serif);color:var(--gold-light);">&</em> ____</h1>
+            <p style="font-family:var(--font-bn-serif);font-size:1.2rem;color:#faeed7;margin:0.8rem auto 0;max-width:540px;text-align:center;">দুটি হৃদয়, দুটি পরিবার — ভালোবাসা ও আশীর্বাদে শুরু হচ্ছে এক নতুন পথচলা</p>
+          </div>
+        </section>
+
+        <!-- 3. BRIDE -->
+        <section class="inv-page paper portrait-page">
+          <img class="top-garland left" src="${BASE}invitation/ganda%20ful.png" alt="">
+          <img class="top-garland right" src="${BASE}invitation/ganda%20ful.png" alt="">
+          ${potPair}
+          <div class="portrait-grid">
+            <div class="art-col">
+              <div class="window-box">
+                <img class="window-frame-under" src="${BASE}invitation/window.png" alt="">
+                <div class="window-slot"><img class="char" src="${BASE}invitation/kone.png" alt="প্রাপ্তি কর্মকার"></div>
+              </div>
+            </div>
+            <div class="copy-col">
+              <p class="sub-role">আমাদের আদরের মেয়ে</p>
+              <h2>প্রাপ্তি কর্মকার</h2>
+              <p class="en">Prapty Karmokar</p>
+              <p class="body">নতুন জীবনের আঙিনায় পা রাখতে চলেছে সকলের আশীর্বাদ সঙ্গে নিয়ে।</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. GROOM -->
+        <section class="inv-page red portrait-page">
+          ${lampPair}
+          ${potPair}
+          <div class="portrait-grid reverse">
+            <div class="art-col">
+              <div class="window-box">
+                <img class="window-frame-under" src="${BASE}invitation/window.png" alt="">
+                <div class="window-slot"><img class="char" src="${BASE}invitation/bor.png" alt="বর"></div>
+              </div>
+            </div>
+            <div class="copy-col">
+              <p class="sub-role">আমাদের স্নেহের ছেলে</p>
+              <h2>____</h2>
+              <p class="en">____</p>
+              <p class="body">আজ নতুন অধ্যায়ের শুরুতে প্রস্তুত জীবনের সবচেয়ে সুন্দর যাত্রার জন্য।</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. FAMILIES -->
+        <section class="inv-page paper">
+          <img class="bg-layer-mandala" src="${BASE}invitation/bg%20design.png" alt="">
+          <div class="heading">
+            <p class="eyebrow">দুটি বাড়ির গল্প আজ এক সুতোয়</p>
+            <div class="divider">❧ ❀ ❧</div>
+          </div>
+          <div class="family-grid">
+            <div class="family-col">
+              <span class="tag">কনে পক্ষ</span>
+              <h3>প্রাপ্তি কর্মকার</h3>
+              <div class="parent"><span>বাবা</span><strong>বরুন কুমার</strong></div>
+              <div class="parent"><span>মা</span><strong>সুবর্ণা সরকার</strong></div>
+              <small>শিবতলা, চাঁপাইনবাবগঞ্জ</small>
+            </div>
+            <div class="family-divider"><i></i><span><i class="fa-solid fa-seedling"></i></span><i></i></div>
+            <div class="family-col">
+              <span class="tag">বর পক্ষ</span>
+              <h3>____</h3>
+              <div class="parent"><span>বাবা</span><strong>জানিনা</strong></div>
+              <div class="parent"><span>মা</span><strong>এটাও জানিনা</strong></div>
+              <small>বাংলাদেশের মধ্যেই আশেপাশে কোথাও</small>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. DATE -->
+        <section class="inv-page red">
+          <img class="bg-layer-mandala" src="${BASE}invitation/mandala%203.png" alt="">
+          ${lampPair}
+          <div class="heading">
+            <p class="eyebrow light">সেই শুভ মুহূর্তের অপেক্ষায়</p>
+            <h2>শুভ দিন</h2>
+            <div class="divider light">❧ ✦ ❧</div>
+          </div>
+          <div class="cal-card">
+            <div class="cal-top">THE WEDDING DAY</div>
+            <div class="cal-month">DECEMBER 2030</div>
+            <div class="cal-day">১২</div>
+            <div class="cal-bn">২৭ অগ্রহায়ণ ১৪৩৭</div>
+            <div class="cal-wk">বৃহস্পতিবার · Thursday</div>
+            ${pill(false)}
+          </div>
+        </section>
+
+        <!-- 7. LETTER (OPEN) -->
+        <section class="inv-page cream">
+          ${potPair}
+          <div class="letter-card">
+            <div class="letter-border">
+              <div class="pdf-mangalghat">${mangalghatSvg}</div>
+              <p class="letter-mantra">॥ শ্রীশ্রীপ্রজাপতয়ে নমঃ ॥</p>
+              <h3>শুভ বিবাহের সাদর আমন্ত্রণ</h3>
+              <p class="body">পরম করুণাময়ের অশেষ আশীর্বাদে দুই পরিবারের পক্ষ থেকে আমাদের প্রিয় <strong>প্রাপ্তি</strong> ও <strong>____</strong>-এর শুভ পরিণয় উপলক্ষে আপনাকে ও আপনার পরিবারকে সাদর আমন্ত্রণ জানাই। আপনাদের সস্নেহ উপস্থিতি ও আশীর্বাদ এই শুভ অনুষ্ঠানকে আরও মহিমান্বিত করে তুলবে।</p>
+              <div class="letter-badge"><span>প্রাপ্তি</span><b>&</b><span>____</span></div>
+              <div class="letter-meta">
+                <strong>১২ ডিসেম্বর ২০৩০ · ২৭ অগ্রহায়ণ ১৪৩৭ (বৃহস্পতিবার, সন্ধ্যা ৭:০০ টা)</strong>
+                ${pill(false)}
+                <span>শহীদ সাটু অডিটোরিয়াম, চাঁপাইনবাবগঞ্জ</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. EVENTS -->
+        <section class="inv-page paper">
+          <img class="kola-gach left" src="${BASE}invitation/kola%20gach.png" alt="">
+          <img class="kola-gach right" src="${BASE}invitation/kola%20gach.png" alt="">
+          <div class="heading">
+            <p class="eyebrow">আনন্দের দিনগুলি</p>
+            <h2>অনুষ্ঠান <em>সূচি</em></h2>
+            <div class="divider">❧ ❀ ❧</div>
+          </div>
+          <div class="events-grid">
+            <article class="event-card">
+              <span class="event-pill">৯ ডিসেম্বর ২০৩০ · দুপুর ১:০০ টা</span>
+              <h3>আইবুড়োভাত</h3>
+              <span class="en">Aiburo Bhaat</span>
+              <p>বিয়ের আগে আপনজনদের স্নেহ, আশীর্বাদ ও হাসি-গল্পে সাজানো ঐতিহ্যবাহী প্রীতিভোজের আয়োজন।</p>
+            </article>
+            <article class="event-card">
+              <span class="event-pill">১১ ডিসেম্বর ২০৩০ · বিকেল ৫:০০ টা</span>
+              <h3>গায়ে হলুদ</h3>
+              <span class="en">Gaye Holud</span>
+              <p>কাঁচা হলুদ, গাঁদা ফুলের সুবাস, শঙ্খধ্বনি ও উলুধ্বনিতে রঙিন এক মাঙ্গলিক সন্ধ্যা।</p>
+            </article>
+            <article class="event-card">
+              <span class="event-pill">১২ ডিসেম্বর ২০৩০ · সন্ধ্যা ৭:০০ টা</span>
+              <div>${pill(false)}</div>
+              <h3>শুভ বিবাহ</h3>
+              <span class="en">Subho Bibaho · শহীদ সাটু অডিটোরিয়াম</span>
+              <p>সাতপাকে বাঁধা পড়া, শুভদৃষ্টি ও দুটি হৃদয়ের চিরন্তন মিলনের পবিত্র লগ্ন।</p>
+            </article>
+            <article class="event-card">
+              <span class="event-pill">১৪ ডিসেম্বর ২০৩০ · দুপুর ১২:০০ টা</span>
+              <h3>বৌভাত</h3>
+              <span class="en">Bou Bhat · শহীদ সাটু অডিটোরিয়াম</span>
+              <p>নববধূ বরণ ও পরিবার-পরিজনদের সঙ্গে আনন্দ ভাগ করে নেওয়ার প্রীতিসম্মেলন।</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- 9. VENUE -->
+        <section class="inv-page paper closing-page">
+          <img class="top-garland left" src="${BASE}invitation/ganda%20ful.png" alt="">
+          <img class="top-garland right" src="${BASE}invitation/ganda%20ful.png" alt="">
+          <div class="heading">
+            <p class="eyebrow">আপনাদের অপেক্ষায়</p>
+            <h2>কোথায় <em>দেখা হবে?</em></h2>
+            <div class="divider">❧ ❀ ❧</div>
+          </div>
+          <div class="venue-box">
+            <p class="eyebrow"><i class="fa-solid fa-location-dot"></i> THE WEDDING VENUE</p>
+            <h3>শহীদ সাটু অডিটোরিয়াম</h3>
+            <p>চাঁপাইনবাবগঞ্জ</p>
+            <small>Shahid Satu Auditorium, Chapainawabganj</small>
+          </div>
+        </section>
+
+        <!-- 10. CLOSING -->
+        <section class="inv-page red closing-page">
+          <img class="bg-layer-mandala" src="${BASE}invitation/mandala%202.png" alt="">
+          ${lampPair}
+          <div class="closing-box">
+            <p class="eyebrow light">একটি আন্তরিক অনুরোধ</p>
+            <h2>আসবেন <em>কিন্তু!</em></h2>
+            <div class="divider light">❧ ✦ ❧</div>
+            <p class="msg">আমাদের এই বিশেষ দিনে আপনাদের সস্নেহ উপস্থিতি ছাড়া আনন্দের আয়োজন অসম্পূর্ণ থেকে যাবে। তাই পরিবারের সকলকে নিয়ে অবশ্যই আসবেন।</p>
+            <div class="closing-names"><span>প্রাপ্তি</span><b>&</b><span>____</span></div>
+            <img class="closing-gatchara" src="${BASE}invitation/gatchara.png" alt="শুভ গাঁটছড়া">
+            <p style="font-family:var(--font-bn-serif);font-size:1.12rem;">১২ ডিসেম্বর ২০৩০ · ২৭ অগ্রহায়ণ ১৪৩৭</p>
+            ${pill(true)}
+            <div class="closing-footer">
+              <span>শুভ পরিণয় · প্রাপ্তি ও ____</span>
+              <span>Design by, Utsab Sarker</span>
+            </div>
+          </div>
+        </section>
+      `;
+
+      const preloadImagesAsBlobs = async (container) => {
+        const imgs = Array.from(container.querySelectorAll('img'));
+        const urls = [...new Set(imgs.map(i => i.getAttribute('src')).filter(Boolean))];
+
+        await Promise.all(urls.map(async (url) => {
+          if (blobCache.has(url)) return;
+          try {
+            const res = await fetch(url, { mode: 'cors', cache: 'force-cache' });
+            if (!res.ok) throw new Error('fetch failed');
+            const blob = await res.blob();
+            blobCache.set(url, URL.createObjectURL(blob));
+          } catch (_) {
+            blobCache.set(url, url);
+          }
+        }));
+
+        await Promise.all(imgs.map(async (img) => {
+          const src = img.getAttribute('src');
+          const resolved = blobCache.get(src) || src;
+          img.crossOrigin = 'anonymous';
+          if (img.src !== resolved) img.src = resolved;
+          if (!img.complete) {
+            await new Promise(r => {
+              img.addEventListener('load', r, { once: true });
+              img.addEventListener('error', r, { once: true });
+            });
+          }
+          if (img.decode) {
+            try { await img.decode(); } catch (_) {}
+          }
+        }));
+      };
+
+      const convertSvgsAndIcons = (container) => {
+        container.querySelectorAll('svg').forEach(svg => {
+          const w = Number(svg.getAttribute('width')) || 120;
+          const h = Number(svg.getAttribute('height')) || 120;
+          const serializer = new XMLSerializer();
+          let str = serializer.serializeToString(svg);
+          if (!str.includes('xmlns=')) {
+            str = str.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+          }
+          const img = document.createElement('img');
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(str);
+          img.alt = '';
+          img.className = 'pdf-svg-img';
+          img.style.width = svg.closest('.entry-envelope-svg-wrap') ? '100%' : `${w}px`;
+          img.style.height = svg.closest('.entry-envelope-svg-wrap') ? '100%' : `${h}px`;
+          svg.replaceWith(img);
+        });
+
+        container.querySelectorAll('.fa, .fas, .far, .fab, .fa-solid').forEach(icon => {
+          const isLight = Boolean(icon.closest('.red, .entry, .tentative-pill--light'));
+          const color = isLight ? '#edd39b' : '#8b181d';
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('width', '14');
+          svg.setAttribute('height', '14');
+          svg.setAttribute('viewBox', '0 0 24 24');
+          svg.style.display = 'inline-block';
+          svg.style.verticalAlign = '-2px';
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('fill', color);
+          if (icon.classList.contains('fa-location-dot')) {
+            path.setAttribute('d', 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z');
+          } else {
+            path.setAttribute('d', 'M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z');
+          }
+          svg.appendChild(path);
+          icon.replaceWith(svg);
+        });
+      };
+
+      const exportPdf = async (mode) => {
+        if (!window.html2canvas || !window.jspdf) {
+          statusBox.textContent = 'PDF লাইব্রেরি লোড হচ্ছে, একটু পর আবার চেষ্টা করুন।';
+          return;
+        }
+
+        const isMobile = mode === 'mobile';
+        const viewportW = isMobile ? 390 : 1366;
+        const minH = isMobile ? 871 : 768;
+        const scale = isMobile ? 3.5 : 2.5;
+        const pdfSize = isMobile ? [6.85, 15.30] : [29.7, 16.69];
+        const orientation = isMobile ? 'portrait' : 'landscape';
+
+        mobileBtn.disabled = true;
+        desktopBtn.disabled = true;
+
+        const sandbox = document.createElement('div');
+        sandbox.className = `pdf-sandbox mode-${mode}`;
+        sandbox.innerHTML = buildPagesHtml();
+        convertSvgsAndIcons(sandbox);
+        document.body.appendChild(sandbox);
+
+        try {
+          statusBox.textContent = 'সব ছবি ও ফ্রেম লোড হচ্ছে...';
+          await preloadImagesAsBlobs(sandbox);
+
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({ orientation, unit: 'cm', format: pdfSize, compress: true });
+          const pages = Array.from(sandbox.querySelectorAll('.inv-page'));
+
+          for (let i = 0; i < pages.length; i++) {
+            statusBox.textContent = `${isMobile ? 'মোবাইল' : 'ডেস্কটপ'} HD PDF তৈরি হচ্ছে... (${i + 1}/${pages.length})`;
+            const el = pages[i];
+            const h = Math.max(minH, el.scrollHeight);
+            const isDark = el.classList.contains('red') || el.classList.contains('entry');
+            const canvas = await window.html2canvas(el, {
+              scale,
+              useCORS: true,
+              allowTaint: true,
+              backgroundColor: isDark ? 'rgb(92,13,17)' : 'rgb(251,246,236)',
+              width: viewportW,
+              height: h,
+              windowWidth: viewportW,
+              windowHeight: h
+            });
+            if (i > 0) pdf.addPage(pdfSize, orientation);
+            pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, pdfSize[0], pdfSize[1], undefined, 'SLOW');
+          }
+
+          pdf.save(isMobile ? 'Prapty-Nimontron-Mobile-HD.pdf' : 'Prapty-Nimontron-Desktop-HD.pdf');
+          statusBox.textContent = `${isMobile ? 'মোবাইল' : 'ডেস্কটপ'} HD PDF ডাউনলোড সম্পন্ন হয়েছে!`;
+        } catch (err) {
+          console.error(err);
+          statusBox.textContent = 'PDF তৈরি করতে সমস্যা হয়েছে। লাইভ হোস্টিং (HTTPS) থেকে চেষ্টা করুন।';
+        } finally {
+          sandbox.remove();
+          mobileBtn.disabled = false;
+          desktopBtn.disabled = false;
+        }
+      };
+
+      mobileBtn.addEventListener('click', () => exportPdf('mobile'));
+      desktopBtn.addEventListener('click', () => exportPdf('desktop'));
+    })();
+  </script>
+</body>
+</html>

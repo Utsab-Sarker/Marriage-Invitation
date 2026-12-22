@@ -16,10 +16,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 
-  <!-- Direct Client-Side PDF Generator (html2canvas + jsPDF) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-
   <style>
     :root {
       --ivory: #fbf6ec;
@@ -77,6 +73,30 @@
                         radial-gradient(rgba(212, 140, 28, 0.07) 1px, transparent 0);
       background-size: 26px 26px;
       background-position: 0 0, 13px 13px;
+    }
+
+    /* TENTATIVE DATE PILL */
+    .tentative-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 0.55rem;
+      padding: 0.28rem 0.85rem;
+      border-radius: 999px;
+      font-family: var(--font-bn-serif);
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--sindoor-deep);
+      background: rgba(224, 159, 36, 0.18);
+      border: 1px solid rgba(139, 24, 29, 0.35);
+      letter-spacing: 0.02em;
+    }
+
+    .tentative-pill--light {
+      color: var(--gold-light);
+      background: rgba(255, 248, 236, 0.12);
+      border-color: rgba(237, 211, 155, 0.48);
     }
 
     /* SHARED DECORATIONS */
@@ -475,7 +495,7 @@
     .letter-corner.tr { top: 8px; right: 8px; transform: scaleX(-1); }
     .letter-corner.bl { bottom: 8px; left: 8px; transform: scaleY(-1); }
     .letter-corner.br { bottom: 8px; right: 8px; transform: scale(-1); }
-    .letter-mangalghat { width: 54px; height: 54px; margin: 0 auto 0.45rem; display: block; }
+    .letter-mangalghat { width: 58px; height: 58px; margin: 0 auto 0.45rem; display: block; }
     .letter-mantra { font-family: var(--font-bn-serif); font-size: 0.95rem; font-weight: 700; color: var(--sindoor); letter-spacing: 0.08em; margin-bottom: 0.35rem; }
     .letter-border h3 { font-family: var(--font-bn-serif); font-size: clamp(1.65rem, 3.8vw, 2.35rem); color: var(--sindoor-deep); margin-bottom: 0.75rem; }
     .letter-rule { display: flex; align-items: center; justify-content: center; gap: 0.75rem; max-width: 260px; margin: 0 auto 1rem; }
@@ -483,7 +503,7 @@
     .letter-rule span { color: var(--mustard); font-size: 1rem; }
     .letter-border p.invite-body { font-family: var(--font-bn-serif); font-size: clamp(1rem, 1.75vw, 1.14rem); line-height: 1.9; color: var(--ink); max-width: 510px; margin: 0 auto; }
     .letter-couple-badge { display: inline-flex; align-items: center; justify-content: center; gap: 0.85rem; margin: 1.35rem auto 0.85rem; padding: 0.55rem 1.75rem; border-radius: 999px; background: linear-gradient(90deg, rgba(224, 159, 36, 0.14), rgba(139, 24, 29, 0.12), rgba(224, 159, 36, 0.14)); border: 1px solid rgba(139, 24, 29, 0.35); font-family: var(--font-bn-serif); font-size: clamp(1.35rem, 3vw, 1.85rem); font-weight: 700; color: var(--sindoor); }
-    .letter-footer-meta { display: flex; flex-direction: column; gap: 0.25rem; font-family: var(--font-bn-serif); font-size: 0.96rem; color: var(--ink-soft); }
+    .letter-footer-meta { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; font-family: var(--font-bn-serif); font-size: 0.96rem; color: var(--ink-soft); }
     .letter-footer-meta strong { color: var(--sindoor-deep); font-weight: 600; }
     .close-envelope-btn { margin-top: 1.15rem; padding: 0.42rem 1.15rem; border-radius: 999px; border: 1px solid rgba(139, 24, 29, 0.35); background: transparent; color: var(--sindoor); font-family: var(--font-bn-serif); font-size: 0.86rem; font-weight: 600; cursor: pointer; transition: background 0.25s ease, color 0.25s ease; }
     .close-envelope-btn:hover { background: var(--sindoor); color: #fff8ec; }
@@ -581,151 +601,16 @@
     .closing-message { margin-top: 1.25rem; font-family: var(--font-bn-serif); font-size: clamp(1.05rem, 2vw, 1.32rem); line-height: 1.85; color: #faeed7; }
     .closing-names { margin: 1.75rem 0 0.5rem; font-family: var(--font-bn-serif); font-size: clamp(1.85rem, 4vw, 2.6rem); font-weight: 700; color: var(--gold-light); display: flex; align-items: center; justify-content: center; gap: 0.65rem; }
     .closing-gatchara { width: clamp(170px, 24vw, 240px); height: auto; margin: 0.85rem auto 1rem; display: block; border-radius: 12px; border: 1.5px solid rgba(237, 211, 155, 0.45); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35); }
-    .closing-date { font-family: var(--font-bn-serif); font-size: 1.15rem; letter-spacing: 0.08em; margin-bottom: 0.75rem; }
-    .thankyou { font-size: 1rem; color: rgba(255, 248, 236, 0.85); margin-bottom: 1.75rem; }
+    .closing-date { font-family: var(--font-bn-serif); font-size: 1.15rem; letter-spacing: 0.08em; margin-bottom: 0.4rem; }
+    .thankyou { font-size: 1rem; color: rgba(255, 248, 236, 0.85); margin-top: 0.85rem; margin-bottom: 1.75rem; }
     .closing-actions { display: flex; flex-direction: column; align-items: center; gap: 0.8rem; }
 
-    .restart-button, .pdf-download-btn { padding: 0.72rem 1.65rem; border-radius: 999px; border: 1.5px solid var(--gold-light); font-family: var(--font-bn-serif); font-size: 0.98rem; font-weight: 600; cursor: pointer; transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease; }
-    .pdf-download-btn { background: var(--gold-light); color: var(--sindoor-deep); }
-    .pdf-download-btn:hover:not(:disabled) { background: #ffffff; border-color: #ffffff; transform: translateY(-2px); }
-    .pdf-download-btn:disabled { opacity: 0.75; cursor: wait; }
-    .restart-button { background: rgba(255, 248, 236, 0.1); color: var(--gold-light); }
+    .restart-button { padding: 0.72rem 1.65rem; border-radius: 999px; border: 1.5px solid var(--gold-light); font-family: var(--font-bn-serif); font-size: 0.98rem; font-weight: 600; cursor: pointer; transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease; background: rgba(255, 248, 236, 0.1); color: var(--gold-light); }
     .restart-button:hover { background: var(--gold-light); color: var(--sindoor-deep); }
 
     .site-footer { background: #36070a; color: var(--gold-light); padding: 1.1rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-family: var(--font-bn-serif); font-size: 0.92rem; border-top: 1px solid rgba(237, 211, 155, 0.22); }
     .site-footer a { color: var(--gold-light); text-decoration: none; border-bottom: 1px solid rgba(237, 211, 155, 0.45); transition: color 0.25s ease, border-color 0.25s ease; }
     .site-footer a:hover, .site-footer a:focus-visible { color: #ffffff; border-color: #ffffff; }
-
-    /* OFFSCREEN MOBILE-LAYOUT PDF RENDER CONTAINER */
-    .pdf-render-sandbox {
-      position: fixed;
-      left: -99999px;
-      top: 0;
-      width: 390px;
-      z-index: -1;
-      pointer-events: none;
-    }
-
-    .pdf-page-node {
-      position: relative;
-      width: 390px;
-      height: auto;
-      min-height: 871px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 32px 18px;
-      overflow: visible;
-    }
-
-    .pdf-page-node .deco-screen,
-    .pdf-page-node .deco-multiply {
-      mix-blend-mode: normal !important;
-    }
-
-    .pdf-page-node svg {
-      display: block !important;
-      visibility: visible !important;
-      opacity: 1 !important;
-    }
-
-    .pdf-page-node .letter-corner {
-      opacity: 0.55 !important;
-    }
-
-    .pdf-page-node .venue-emblem {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      font-family: var(--font-bn-serif), sans-serif !important;
-      color: var(--sindoor) !important;
-      background: var(--cream) !important;
-      border: 1.5px solid var(--sindoor) !important;
-    }
-
-    .pdf-page-node.entry-screen {
-      position: relative;
-      inset: auto;
-      opacity: 1 !important;
-      visibility: visible !important;
-      transform: none !important;
-      height: 871px;
-    }
-
-    .pdf-page-node .welcome-names .stagger-name,
-    .pdf-page-node .welcome-names em,
-    .pdf-page-node .section-heading,
-    .pdf-page-node .portrait-copy,
-    .pdf-page-node .family-side,
-    .pdf-page-node .mandap-item,
-    .pdf-page-node .polaroid-card,
-    .pdf-page-node .venue-card,
-    .pdf-page-node .closing-content {
-      opacity: 1 !important;
-      transform: none !important;
-      animation: none !important;
-    }
-
-    .pdf-page-node .portrait-layout,
-    .pdf-page-node .date-layout,
-    .pdf-page-node .venue-card,
-    .pdf-page-node .family-split {
-      grid-template-columns: 1fr !important;
-      text-align: center !important;
-      gap: 1rem !important;
-    }
-
-    .pdf-page-node .portrait-layout.reverse .portrait-art { order: 0 !important; }
-    .pdf-page-node .family-side.left,
-    .pdf-page-node .family-side.right { text-align: center !important; }
-    .pdf-page-node .family-center-divider { flex-direction: row !important; min-height: auto !important; width: 70% !important; margin: 0 auto !important; }
-    .pdf-page-node .family-center-divider i { height: 1.5px !important; width: auto !important; }
-    .pdf-page-node .family-center-divider span { padding: 0 0.6rem !important; }
-    .pdf-page-node .mandap-timeline::before { left: 18px !important; transform: none !important; }
-    .pdf-page-node .mandap-item { width: 100% !important; padding: 0.45rem 0 0.45rem 2.8rem !important; left: 0 !important; align-items: flex-start !important; text-align: left !important; }
-    .pdf-page-node .mandap-item.left .mandap-node,
-    .pdf-page-node .mandap-item.right .mandap-node { left: 0 !important; right: auto !important; width: 34px !important; height: 34px !important; top: 1.1rem !important; }
-
-    .pdf-page-node .rope-svg,
-    .pdf-page-node .welcome-bottom,
-    .pdf-page-node .countdown-panel,
-    .pdf-page-node #letterHint,
-    .pdf-page-node .close-envelope-btn,
-    .pdf-page-node .venue-details .outline-red,
-    .pdf-page-node .map-wrap,
-    .pdf-page-node .closing-actions,
-    .pdf-page-node .entry-hint { display: none !important; }
-
-    /* Page 6: Force open letter in PDF */
-    .pdf-page-node #envelopeBox { display: none !important; }
-    .pdf-page-node #letterCard {
-      display: block !important;
-      opacity: 1 !important;
-      transform: none !important;
-      animation: none !important;
-    }
-
-    .pdf-page-node .character-video {
-      background: transparent !important;
-      mix-blend-mode: normal !important;
-      filter: none !important;
-    }
-
-    .pdf-closing-footer {
-      position: relative;
-      z-index: 5;
-      margin-top: 1.8rem;
-      padding-top: 0.9rem;
-      border-top: 1px solid rgba(237, 211, 155, 0.35);
-      font-family: var(--font-bn-serif);
-      font-size: 0.88rem;
-      color: var(--gold-light);
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-      text-align: center;
-    }
 
     /* RESPONSIVE */
     @media (max-width: 820px) {
@@ -769,7 +654,22 @@
       .hanging-lamp.left { left: 0.35rem; }
       .hanging-lamp.right { right: 0.35rem; }
       .top-garland { width: 92px; }
-      .window-stage { width: min(78vw, 310px); }
+
+      /* Mobile-only adjustments */
+      .window-stage { width: min(56vw, 220px); }
+      .events-section { padding-bottom: 8.5rem; }
+      .events-section .kola-gach-deco { width: 88px; opacity: 0.45; bottom: 0; }
+      .mandap-card { padding: 1.05rem 1.15rem; }
+      .mandap-card h3 { font-size: 1.35rem; }
+      .mandap-card p { font-size: 0.92rem; line-height: 1.6; }
+
+      .story-section { padding-bottom: 7.2rem; }
+      .story-section .bottom-decor-pot { width: 66px; opacity: 0.45; bottom: 4px; }
+      .clothesline-row { gap: 1.65rem; }
+      .clothesline-row.bottom-row { margin-top: 1.65rem; }
+      .polaroid-card { width: min(64vw, 225px); padding: 10px 10px 16px; }
+      .polaroid-title { font-size: 0.98rem; margin-top: 0.65rem; }
+
       .envelope-closed-box { aspect-ratio: 1.32 / 1; }
       .wax-seal { width: 76px; height: 76px; }
       .envelope-bottom-couple { font-size: 0.84rem; bottom: 10px; }
@@ -778,7 +678,6 @@
       .letter-corner { width: 30px; height: 30px; }
       .countdown { gap: 0.5rem; }
       .countdown div { padding: 0.7rem 0.25rem; }
-      .polaroid-card { width: min(76vw, 270px); }
       .polaroid-card.tilt-center { transform: rotate(-1.5deg) translateY(0px); }
       .site-footer { justify-content: center; text-align: center; padding: 1rem; }
     }
@@ -1028,6 +927,7 @@
             <div class="calendar-day">১২</div>
             <div class="calendar-bengali">২৭ অগ্রহায়ণ ১৪৩৭</div>
             <div class="calendar-weekday">বৃহস্পতিবার · Thursday</div>
+            <span class="tentative-pill">এটা সম্ভাব্য তারিখ • এর আগেও বিয়ে হয়ে যেতে পারে। 🤧</span>
           </div>
         </div>
 
@@ -1102,7 +1002,7 @@
               <path d="M22 14 Q30 14 34 8 M14 22 Q14 30 8 34" stroke="currentColor" stroke-width="1.5"/>
             </svg>
 
-            <svg class="letter-mangalghat" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <svg class="letter-mangalghat" xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
               <path d="M32 6 C25 14 25 22 32 25 C39 22 39 14 32 6 Z" fill="#c97d2c" stroke="#8b181d" stroke-width="1.5"/>
               <path d="M26 24 Q14 14 10 22 Q18 26 26 26 Z" fill="#2d5a36"/>
               <path d="M38 24 Q50 14 54 22 Q46 26 38 26 Z" fill="#2d5a36"/>
@@ -1124,6 +1024,7 @@
 
             <div class="letter-footer-meta">
               <strong>১২ ডিসেম্বর ২০৩০ · ২৭ অগ্রহায়ণ ১৪৩৭ (বৃহস্পতিবার, সন্ধ্যা ৭:০০ টা)</strong>
+              <span class="tentative-pill">এটা সম্ভাব্য তারিখ • এর আগেও বিয়ে হয়ে যেতে পারে। 🤧</span>
               <span>শহীদ সাটু অডিটোরিয়াম, চাঁপাইনবাবগঞ্জ</span>
             </div>
 
@@ -1172,6 +1073,7 @@
           <div class="mandap-node">০৩</div>
           <article class="mandap-card">
             <span class="mandap-date-pill">১২ ডিসেম্বর ২০৩০ · সন্ধ্যা ৭:০০ টা</span>
+            <div><span class="tentative-pill">এটা সম্ভাব্য তারিখ • এর আগেও বিয়ে হয়ে যেতে পারে। 🤧</span></div>
             <h3>শুভ বিবাহ</h3>
             <span class="mandap-en">Subho Bibaho · শহীদ সাটু অডিটোরিয়াম</span>
             <p>সাতপাকে বাঁধা পড়া, শুভদৃষ্টি ও দুটি হৃদয়ের চিরন্তন মিলনের পবিত্র লগ্ন।</p>
@@ -1336,9 +1238,9 @@
         </div>
         <img class="closing-gatchara" src="invitation/gatchara.png" alt="শুভ গাঁটছড়া">
         <p class="closing-date">১২ ডিসেম্বর ২০৩০ · ২৭ অগ্রহায়ণ ১৪৩৭</p>
+        <div><span class="tentative-pill tentative-pill--light">এটা সম্ভাব্য তারিখ • এর আগেও বিয়ে হয়ে যেতে পারে। 🤧</span></div>
         <p class="thankyou">আপনাদের ভালোবাসা ও আশীর্বাদেই পূর্ণতা পাক আমাদের নতুন পথচলা।</p>
         <div class="closing-actions">
-          <button class="pdf-download-btn" id="downloadPdfBtn" type="button">⬇ চিঠি PDF ডাউনলোড করুন</button>
           <button class="restart-button" id="restartBtn" type="button">↶ শুরু থেকে আবার দেখুন</button>
         </div>
       </div>
@@ -1549,7 +1451,7 @@
           'BEGIN:VEVENT',
           'DTSTART:20301212T130000Z',
           'DTEND:20301212T173000Z',
-          'SUMMARY:শুভ বিবাহ — প্রাপ্তি ও ____',
+          'SUMMARY:শুভ বিবাহ — প্রাপ্তি ও ____ (সম্ভাব্য • এর আগেও হতে পারে)',
           'LOCATION:Shahid Satu Auditorium, Chapainawabganj',
           'DESCRIPTION:প্রাপ্তি কর্মকার ও ____-এর শুভ পরিণয়।',
           'END:VEVENT',
@@ -1594,129 +1496,6 @@
       document.getElementById('restartBtn').addEventListener('click', () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
-
-      /* 10. Direct Automatic HD PDF Download (Story excluded, SVG/Icon safe, Open Letter Page 6, Closing Footer) */
-      const downloadPdfBtn = document.getElementById('downloadPdfBtn');
-
-      const generateDirectPdf = async () => {
-        if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) {
-          alert('PDF লাইব্রেরি লোড হচ্ছে, কয়েক সেকেন্ড পর আবার চেষ্টা করুন।');
-          return;
-        }
-
-        const originalText = downloadPdfBtn.textContent;
-        downloadPdfBtn.disabled = true;
-        downloadPdfBtn.textContent = 'HD PDF তৈরি হচ্ছে...';
-
-        const sandbox = document.createElement('div');
-        sandbox.className = 'pdf-render-sandbox';
-        document.body.appendChild(sandbox);
-
-        try {
-          const { jsPDF } = window.jspdf;
-          const pageWidthCm = 6.85;
-          const pageHeightCm = 15.30;
-          const pdf = new jsPDF({
-            orientation: 'portrait',
-            unit: 'cm',
-            format: [pageWidthCm, pageHeightCm],
-            compress: true
-          });
-
-          // Exclude #story ("আমাদের গল্প") from PDF
-          const pagesToRender = [entry, ...chapters.filter(sec => sec.id !== 'story')];
-
-          for (let i = 0; i < pagesToRender.length; i++) {
-            const sourceEl = pagesToRender[i];
-            const clone = sourceEl.cloneNode(true);
-            clone.classList.add('pdf-page-node');
-
-            // Ensure any legacy fa/fas icon nodes in clone remain visible and styled
-            clone.querySelectorAll('.fa, .fas, .far, .fab').forEach(iconEl => {
-              iconEl.style.display = 'inline-block';
-              iconEl.style.visibility = 'visible';
-              iconEl.style.opacity = '1';
-            });
-
-            clone.querySelectorAll('video').forEach(vid => {
-              const poster = vid.getAttribute('poster');
-              const img = document.createElement('img');
-              img.className = vid.className;
-              img.src = poster || 'invitation/window.png';
-              img.alt = '';
-              img.style.background = 'transparent';
-              img.style.mixBlendMode = 'normal';
-              img.style.filter = 'none';
-              vid.replaceWith(img);
-            });
-
-            if (sourceEl.id === 'invitation') {
-              const envBox = clone.querySelector('#envelopeBox');
-              const lCard = clone.querySelector('#letterCard');
-              if (envBox) envBox.remove();
-              if (lCard) {
-                lCard.classList.add('is-visible');
-                lCard.style.display = 'block';
-              }
-            }
-
-            if (sourceEl.id === 'closing') {
-              const footerNote = document.createElement('div');
-              footerNote.className = 'pdf-closing-footer';
-              footerNote.innerHTML = '<span>শুভ পরিণয় · প্রাপ্তি ও ____</span><span>Design by, Utsab Sarker</span>';
-              clone.appendChild(footerNote);
-            }
-
-            sandbox.innerHTML = '';
-            sandbox.appendChild(clone);
-
-            const imgs = Array.from(clone.querySelectorAll('img'));
-            await Promise.all(imgs.map(img => {
-              if (img.complete) return Promise.resolve();
-              return new Promise(res => {
-                img.addEventListener('load', res, { once: true });
-                img.addEventListener('error', res, { once: true });
-              });
-            }));
-
-            const measuredHeight = Math.max(871, clone.scrollHeight);
-
-            const isDarkSection =
-              clone.classList.contains('entry-screen') ||
-              clone.classList.contains('welcome') ||
-              clone.classList.contains('red-section');
-            const bgRgb = isDarkSection ? [92, 13, 17] : [251, 246, 236];
-            const bgCss = `rgb(${bgRgb[0]}, ${bgRgb[1]}, ${bgRgb[2]})`;
-
-            const canvas = await window.html2canvas(clone, {
-              scale: 3.5,
-              useCORS: true,
-              allowTaint: true,
-              backgroundColor: bgCss,
-              width: 390,
-              height: measuredHeight,
-              windowWidth: 390,
-              windowHeight: measuredHeight
-            });
-
-            const imgData = canvas.toDataURL('image/png');
-            if (i > 0) pdf.addPage([pageWidthCm, pageHeightCm], 'portrait');
-
-            pdf.addImage(imgData, 'PNG', 0, 0, pageWidthCm, pageHeightCm, undefined, 'SLOW');
-          }
-
-          pdf.save('Prapty-Nimontron-Potro-HD.pdf');
-        } catch (err) {
-          console.error(err);
-          alert('PDF তৈরি করতে সমস্যা হয়েছে। অনুগ্রহ করে লাইভ সার্ভার বা GitHub Pages থেকে চেষ্টা করুন।');
-        } finally {
-          sandbox.remove();
-          downloadPdfBtn.disabled = false;
-          downloadPdfBtn.textContent = originalText;
-        }
-      };
-
-      downloadPdfBtn.addEventListener('click', generateDirectPdf);
     });
   </script>
 </body>
